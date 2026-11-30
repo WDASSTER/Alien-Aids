@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        html, body { width: 100%; height: 100%; background: #111; color: #fff; overflow: hidden; }
+        
+        #toolbar { 
+            height: 45px; 
+            background: #222; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 10px; 
+            gap: 10px;
+            border-bottom: 2px solid #333;
+        }
+
+        .btn { 
+            background: #00e676; 
+            color: #000; 
+            border: none; 
+            padding: 6px 12px; 
+            font-weight: bold; 
+            border-radius: 4px; 
+            cursor: pointer; 
+        }
+
+        .btn-secondary {
+            background: #2979ff;
+            color: #fff;
+        }
+
+        .btn:disabled {
+            background: #444;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        #view-area { 
+            width: 100%; 
+            height: calc(100% - 45px); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background: #000;
+        }
+
+        iframe { width: 100%; height: 100%; border: none; background: #fff; }
+        
+        #placeholder { color: #888; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div id="toolbar">
+        <button class="btn" onclick="document.getElementById('file-picker').click()">Choose HTML Game</button>
+        <input type="file" id="file-picker" accept=".html,.htm" style="display:none;" onchange="runGame(event)">
+        
+        <button id="tab-btn" class="btn btn-secondary" onclick="openAboutBlankTab()" disabled>Open in New Tab</button>
+        
+        <span id="game-title" style="font-size: 0.9rem; color: #ccc;">No game loaded</span>
+    </div>
+
+    <div id="view-area">
+        <div id="placeholder">Select a local .html game file to start playing</div>
+    </div>
+
+    <script>
+        var currentGameCode = null;
+
+        function runGame(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('game-title').innerText = file.name;
+            var reader = new FileReader();
+            
+            reader.onload = function(e) {
+                currentGameCode = e.target.result;
+                
+                document.getElementById('tab-btn').disabled = false;
+
+                var viewArea = document.getElementById('view-area');
+                viewArea.innerHTML = '';
+                
+                var iframe = document.createElement('iframe');
+                
+                iframe.setAttribute('allow', 'pointer-lock; autoplay');
+                iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms allow-pointer-lock');
+                
+                viewArea.appendChild(iframe);
+                
+                iframe.contentWindow.document.open();
+                iframe.contentWindow.document.write(currentGameCode);
+                iframe.contentWindow.document.close();
+
+                iframe.onload = function() {
+                    try {
+                        var innerDoc = iframe.contentWindow.document;
+                        
+                        innerDoc.addEventListener('mousedown', function() {
+                            iframe.contentWindow.focus();
+                            
+                            var target = innerDoc.querySelector('canvas') || innerDoc.body;
+                            if (target && target.requestPointerLock) {
+                                target.requestPointerLock({
+                                    unadjustedMovement: true
+                                }).catch(function() {
+                                    target.requestPointerLock();
+                                });
+                            }
+                        });
+                    } catch (err) {
+                        console.log("Pointer lock binding error:", err);
+                    }
+                };
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function openAboutBlankTab() {
+            if (!currentGameCode) return;
+            
+            // Open an explicit about:blank window
+            var win = window.open('about:blank', '_blank');
+            if (win) {
+                // Write the raw HTML directly to the new window stream
+                win.document.open();
+                win.document.write(currentGameCode);
+                win.document.close();
+            } else {
+                alert("Pop-up blocked! Please allow pop-ups to open in a new tab.");
+            }
+        }
+    </script>
+
+</body>
+</html>
