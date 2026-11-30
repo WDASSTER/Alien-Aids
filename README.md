@@ -1,3 +1,2 @@
-THIS IS NOT A CASHGRAB FOR PEOPLE ON GITHUB LOL
-i hate the people at my school but when people offered money for me to give them the url i decided i would charge them. i dont mind giving it out for free here
-so any disclaimers dont apply to yall, also if you want a game just mention the repository in your response and ill do it for free!! thank you :D
+so this isn't actually like some sort of app or website anymore just a dump where I put all my in-school- game related shit
+stick around? you may find smth you like ^^ <3
